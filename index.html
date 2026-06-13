@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ TaskMatrix Pro - Workspace Suite</title>
+    <style>
+        :root {
+            --primary: #a855f7;
+            --primary-glow: rgba(168, 85, 247, 0.3);
+            --bg-glass: rgba(15, 23, 42, 0.85);
+            --bg-card: rgba(30, 41, 59, 0.5);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            
+            --high: #ef4444;
+            --medium: #f59e0b;
+            --low: #10b981;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            background: linear-gradient(rgba(10, 15, 30, 0.85), rgba(10, 15, 30, 0.9)), 
+                        url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1920') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-main);
+        }
+
+        .matrix-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            padding: 2.5rem;
+        }
+
+        /* Diagnostic Telemetry Header Widgets */
+        .telemetry-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .telemetry-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+        }
+
+        .telemetry-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .telemetry-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        h2 {
+            margin: 0 0 1.5rem 0;
+            font-size: 1.85rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            background: linear-gradient(to right, #c084fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modular Entry Composition Forms */
+        .composition-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"], select {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"] { flex-grow: 1; }
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .selectors-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .selectors-row select {
+            flex: 1;
+        }
+
+        button {
+            font-family: inherit;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #b55fe6;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .btn-clear {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-clear:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Navigation Search Filters Row Panel */
+        .search-bar {
+            margin-bottom: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Interactive Metadata Task Items */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .todo-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .todo-item:hover {
+            border-color: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(2px);
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .todo-item.completed .checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .todo-item.completed .checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .todo-text {
+            font-size: 1rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s;
+        }
+
+        .todo-item.completed .todo-text {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .item-meta-tags {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-category {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .badge-priority.high { background: rgba(239, 68, 68, 0.15); color: var(--high); }
+        .badge-priority.medium { background: rgba(245, 158, 11, 0.15); color: var(--medium); }
+        .badge-priority.low { background: rgba(16, 185, 129, 0.15); color: var(--low); }
+    </style>
+</head>
+<body>
+
+<div class="matrix-container">
+    <h2>TASKMATRIX // INTEL</h2>
+
+    <div class="telemetry-row">
+        <div class="telemetry-card"><div class="telemetry-val" id="metric-total">0</div><div class="telemetry-label">Total Logs</div></div>
+        <div class="telemetry-card"><div class="telemetry-val" id="metric-pending">0</div><div class="telemetry-label">Pending</div></div>
+        <div class="telemetry-card"><div class="telemetry-val" id="metric-ratio">0%</div><div class="telemetry-label">Ratio</div></div>
+    </div>
+
+    <div class="composition-box">
+        <div class="input-row">
+            <input type="text" id="taskInput" placeholder="Add a vital action step parameter..." onkeypress="handleKeyPress(event)">
+            <button class="btn-add" onclick="createTask()">Append</button>
+        </div>
+        <div class="selectors-row">
+            <select id="prioritySelect">
+                <option value="low">Priority // Low</option>
+                <option value="medium" selected>Priority // Medium</option>
+                <option value="high">Priority // High</option>
+            </select>
+            <select id="categorySelect">
+                <option value="Work">Category // Work</option>
+                <option value="Personal">Category // Personal</option>
+                <option value="Health">Category // Health</option>
+                <option value="Finance">Category // Finance</option>
+            </select>
+        </div>
+    </div>
+
+    <input type="text" id="searchFilter" class="search-bar" placeholder="🔍 Search text keyword filter..." oninput="renderTasksList()">
+
+    <div class="controls-row">
+        <div class="filter-buttons">
+            <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" id="filter-active" onclick="setFilter('active')">Active</button>
+            <button class="filter-btn" id="filter-completed" onclick="setFilter('completed')">Completed</button>
+        </div>
+        <button class="btn-clear" onclick="clearCompletedTasks()">Clear Done</button>
+    </div>
+
+    <div id="todoList" class="todo-list"></div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:5000/api/tasks';
+    let localTasksCache = [];
+    let activeFilter = 'all';
+
+    async function loadTasks() {
+        try {
+            const response = await fetch(API_BASE);
+            localTasksCache = await response.json();
+            updateTelemetryMetrics();
+            renderTasksList();
+        } catch (err) {
+            console.error('API Server connection offline:', err);
+        }
+    }
+
+    async function createTask() {
+        const input = document.getElementById('taskInput');
+        const priority = document.getElementById('prioritySelect').value;
+        const category = document.getElementById('categorySelect').value;
+        
+        const titleText = input.value.trim();
+        if (!titleText) return;
+
+        try {
+            await fetch(API_BASE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: titleText, priority, category })
+            });
+            input.value = '';
+            await loadTasks();
+        } catch (err) {
+            console.error('Failed to append item parameters:', err);
+        }
+    }
+
+    async function toggleTaskStatus(id) {
+        try {
+            const response = await fetch(`${API_BASE}/${id}`, { method: 'PUT' });
+            if (response.ok) await loadTasks();
+        } catch (err) {
+            console.error('State transformation mapping error:', err);
+        }
+    }
+
+    async function clearCompletedTasks() {
+        try {
+            const response = await fetch(`${API_BASE}/completed`, { method: 'DELETE' });
+            if (response.ok) await loadTasks();
+        } catch (err) {
+            console.error('Failed to purge records from MongoDB cluster:', err);
+        }
+    }
+
+    function updateTelemetryMetrics() {
+        const total = localTasksCache.length;
+        const completed = localTasksCache.filter(t => t.completed).length;
+        const pending = total - completed;
+        const ratio = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        document.getElementById('metric-total').innerText = total;
+        document.getElementById('metric-pending').innerText = pending;
+        document.getElementById('metric-ratio').innerText = `${ratio}%`;
+    }
+
+    function renderTasksList() {
+        const container = document.getElementById('todoList');
+        const searchQuery = document.getElementById('searchFilter').value.trim().toLowerCase();
+        container.innerHTML = '';
+
+        // Chain status scoping filters and query character indexing filters matching inputs
+        const filteredTasks = localTasksCache.filter(task => {
+            if (activeFilter === 'active') return !task.completed;
+            if (activeFilter === 'completed') return task.completed;
+            return true;
+        }).filter(task => 
+            task.title.toLowerCase().includes(searchQuery)
+        );
+
+        if (filteredTasks.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-size:0.85rem; margin-top:1rem;">No task records match this scope matrix.</p>`;
+            return;
+        }
+
+        filteredTasks.forEach(task => {
+            const row = document.createElement('div');
+            row.className = `todo-item ${task.completed ? 'completed' : ''}`;
+            row.setAttribute('onclick', `toggleTaskStatus('${task._id}')`);
+
+            row.innerHTML = `
+                <div class="item-left">
+                    <div class="checkbox"></div>
+                    <span class="todo-text">${task.title}</span>
+                </div>
+                <div class="item-meta-tags">
+                    <span class="badge badge-category">${task.category}</span>
+                    <span class="badge badge-priority ${task.priority}">${task.priority}</span>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function setFilter(filterType) {
+        activeFilter = filterType;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`filter-${filterType}`).classList.add('active');
+        renderTasksList();
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') createTask();
+    }
+
+    window.onload = loadTasks;
+</script>
+</body>
+</html>
